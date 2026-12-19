@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate your cake</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14100e">
+<link rel="icon" href="admin/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14100e;--card:#1d1815;--ink:#f1eae2;--soft:#b0a397;--line:#362c26;--acc:#d2b07a;--on-acc:#14100e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:24px 16px 48px}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:500;line-height:1.15;margin:0}
+button,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.brand{text-align:center;font-family:"Playfair Display",Georgia,serif;font-size:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:28px 24px;display:flex;flex-direction:column;gap:18px}
+.center{text-align:center}
+.sub{margin:0;color:var(--soft)}
+h1{font-size:30px}
+.stars{display:flex;justify-content:center;gap:6px;border:0;padding:0;margin:0}
+.stars legend{width:100%;text-align:center;color:var(--soft);font-size:14px;margin-bottom:10px}
+.stars input{position:absolute;opacity:0;pointer-events:none}
+.stars label{cursor:pointer;width:52px;height:52px;display:grid;place-items:center}
+.stars svg{width:44px;height:44px;fill:transparent;stroke:var(--acc);stroke-width:1.5;transition:fill .12s,transform .12s}
+.stars label.on svg{fill:var(--acc)}
+.stars label:hover svg{transform:scale(1.08)}
+.stars input:focus-visible+svg{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.rlabel{text-align:center;min-height:1.4em;color:var(--acc);font-weight:600;margin:-6px 0 0}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.f small{font-weight:400;color:var(--soft)}
+textarea{min-height:110px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:12px;resize:vertical;font-weight:400}
+.private{border:1px dashed var(--acc);border-radius:8px;padding:14px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.private .f{color:var(--acc)}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:4px;border:0;background:var(--acc);color:var(--on-acc);font:600 16px Inter,system-ui,sans-serif;cursor:pointer;width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.err{color:#e88;margin:0;font-weight:600;font-size:14px;min-height:1em}
+.state svg{width:64px;height:64px;margin:0 auto}
+a{color:var(--acc)}
+</style>
+<main>
+  <div class="brand" id="brand">Bakery</div>
+
+  <section class="card center" id="loading"><p class="sub">Loading…</p></section>
+
+  <form class="card" id="form" hidden novalidate>
+    <div class="center">
+      <h1 id="hi">How was your cake?</h1>
+      <p class="sub" id="cakes"></p>
+    </div>
+    <fieldset class="stars" id="stars">
+      <legend>Tap to rate</legend>
+    </fieldset>
+    <p class="rlabel" id="rlabel" aria-live="polite"></p>
+    <label class="f">Your review <small>Shown on the website with your first name</small>
+      <textarea id="comment" maxlength="600" placeholder="What did you like? How was the taste, the look, the occasion?"></textarea>
+    </label>
+    <div class="private" id="privateBox" hidden>
+      <label class="f">A private note to the baker <small>Only she sees this. Tell her what could be better.</small>
+        <textarea id="private" maxlength="600" placeholder="e.g. a little too sweet for us, or the cream had softened by pickup"></textarea>
+      </label>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" id="submit" type="submit" disabled>Submit review</button>
+  </form>
+
+  <section class="card center state" id="msg" hidden>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2a221d"/><path d="M32 16l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5L32 40.2l-9.4 4.9 1.8-10.5-7.7-7.5 10.6-1.5z" fill="#d2b07a"/></svg>
+    <h2 id="msgTitle"></h2>
+    <p class="sub" id="msgText"></p>
+    <a id="siteLink" href="./">Back to the website</a>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+{
+const C = window.BAKERY || {};
+const $ = id => document.getElementById(id);
+const LIVE = !!(C.supabaseUrl && C.supabaseKey);
+const code = (new URLSearchParams(location.search).get("o") || "").trim().toUpperCase();
+const WORDS = ["", "Not good", "Could be better", "It was okay", "Really good", "Loved it!"];
+let rating = 0;
+
+$("brand").textContent = C.name || "Bakery";
+document.title = "Rate your cake · " + (C.name || "");
+
+function show(id) { ["loading", "form", "msg"].forEach(x => $(x).hidden = x !== id); }
+function message(title, text) { $("msgTitle").textContent = title; $("msgText").textContent = text; show("msg"); }
+async function rpc(name, body) {
+  const r = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + name, {method:"POST", headers:{apikey:C.supabaseKey, "Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+/* stars */
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 2.9 1.1-6.3L2.9 9.4l6.3-.9z" stroke-linejoin="round"/></svg>';
+$("stars").insertAdjacentHTML("beforeend", [1, 2, 3, 4, 5].map(n =>
+  `<label title="${WORDS[n]}"><input type="radio" name="rating" id="r${n}" value="${n}" aria-label="${n} star${n > 1 ? "s" : ""}: ${WORDS[n]}">${STAR}</label>`).join(""));
+function paint(n) { $("stars").querySelectorAll("label").forEach((l, i) => l.classList.toggle("on", i < n)); }
+$("stars").addEventListener("change", e => {
+  rating = +e.target.value; paint(rating);
+  $("rlabel").textContent = WORDS[rating];
+  $("privateBox").hidden = rating >= 5;
+  $("submit").disabled = false; $("err").textContent = "";
+});
+$("stars").addEventListener("mouseover", e => { const l = e.target.closest("label"); if (l) paint([...$("stars").querySelectorAll("label")].indexOf(l) + 1); });
+$("stars").addEventListener("mouseleave", () => paint(rating));
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!rating) { $("err").textContent = "Please choose a star rating."; return; }
+  $("submit").disabled = true; $("submit").textContent = "Sending…";
+  const body = {p_code:code, p_rating:rating, p_comment:$("comment").value.trim(), p_private:rating < 5 ? $("private").value.trim() : ""};
+  try {
+    const res = LIVE ? await rpc("submit_review", body) : "ok";
+    if (res === "ok") message("Thank you for your review!", rating < 5 && body.p_private ? "Your private note has gone to the baker." : "");
+    else if (res === "already") message("Already reviewed", "There's already a review for this order. Thank you!");
+    else if (res === "not_ready") message("Not quite yet", "You can rate your cake once your order is confirmed.");
+    else message("Order not found", "We couldn't find this order. Please use the link from your WhatsApp message.");
+  } catch (err) {
+    $("err").textContent = "Couldn't send your review. Check your internet connection and try again.";
+    $("submit").disabled = false; $("submit").textContent = "Submit review";
+  }
+});
+
+(async () => {
+  if (!/^CK[0-9]{4}-[A-Z0-9]{3,4}$/.test(code)) { message("Link incomplete", "This link is missing the order number. Please use the link from your WhatsApp message."); return; }
+  if (!LIVE) { $("cakes").textContent = "Order #" + code; show("form"); return; }
+  try {
+    const [o] = await rpc("review_lookup", {p_code:code});
+    if (!o) { message("Order not found", "We couldn't find this order. Please use the link from your WhatsApp message."); return; }
+    if (o.reviewed) { message("Already reviewed", "There's already a review for this order. Thank you!"); return; }
+    if (!["confirmed", "paid", "done"].includes(o.status)) { message("Not quite yet", o.status === "cancelled" ? "This order was cancelled." : "You can rate your cake once your order is confirmed."); return; }
+    if (o.first_name) $("hi").textContent = "How was your cake, " + o.first_name + "?";
+    $("cakes").textContent = (o.cakes || "") + " · Order #" + code;
+    show("form");
+  } catch (err) { message("Couldn't load", "Check your internet connection and open the link again."); }
+})();
+}
+</script>
+</body>
+</html>

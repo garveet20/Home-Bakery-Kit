@@ -1,0 +1,2 @@
+# Netlify: open the admin app at /admin
+/admin    /admin/index.html    200

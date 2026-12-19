@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay for your order</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14100e;--card:#1d1815;--ink:#f1eae2;--soft:#b0a397;--line:#362c26;--choc:#0c0a09;--acc:#d2b07a;--on-acc:#14100e;--ok:#3fa56b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:24px 16px 40px}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:4px;border:0;background:var(--acc);color:var(--on-acc);font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;width:100%}
+.btn.wa{background:#1f8f4e;color:#fff}
+.btn.light{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.demobar{background:rgba(210,176,122,.14);border:1px solid rgba(210,176,122,.5);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.45;color:var(--ink);text-align:left}
+.brand{text-align:center;font-family:"Playfair Display",Georgia,serif;font-size:26px;font-weight:500}
+.card{background:var(--card);border-radius:8px;padding:28px 24px;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px;text-align:center}
+.oid{font-weight:700;color:var(--soft);font-size:15px}
+.amt{font-family:"Playfair Display",Georgia,serif;font-size:56px;font-weight:500;line-height:1;margin-top:6px}
+.qr{background:#fff;border-radius:6px;padding:14px;width:min(260px,100%);margin:0 auto}
+.qr svg{display:block;width:100%;height:auto}
+.upi{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:6px;padding:10px 10px 10px 16px;text-align:left}
+.upi small{display:block;color:var(--soft);font-size:13px}
+.upi b{overflow-wrap:anywhere}
+.copy{flex:none;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.or{color:var(--soft);font-size:14px;display:flex;align-items:center;gap:10px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+ol{margin:0;padding-left:22px;text-align:left;color:var(--soft)}
+ol li{margin:4px 0}
+.state svg{width:72px;height:72px;margin:0 auto}
+.state p{margin:0;color:var(--soft)}
+.small{font-size:13px;color:var(--soft);text-align:center;margin:0}
+.bill{margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;text-align:left;font-size:15px}
+.bill dt{color:var(--soft)}.bill dd{margin:0;text-align:right}
+.bill .t{color:var(--ink);font-weight:600}
+.rider{margin:0;font-size:14px;color:var(--acc)}
+</style>
+<main>
+  <div class="demobar" id="demoBar" hidden><b>Demo, don't pay.</b> This is a sample payment page. In a live setup it shows the bakery's own UPI ID, QR code and Pay button.</div>
+  <div class="brand">
+    <span id="brand">Bakery</span>
+  </div>
+
+  <section class="card" id="loading"><p class="oid">Loading your order…</p></section>
+
+  <section class="card" id="payBox" hidden>
+    <div><div class="oid">Order <span id="oid"></span></div><h1 class="amt" id="amt"></h1></div>
+    <dl class="bill" id="bill" hidden></dl>
+    <p class="rider" id="rider" hidden>Delivery charge is paid directly to the rider.</p>
+    <a class="btn" id="appBtn" href="#">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+      Pay with UPI app
+    </a>
+    <div class="or">or scan with any UPI app</div>
+    <div class="qr" id="qr" role="img" aria-label="UPI QR code for this payment"></div>
+    <div class="upi"><div><small>UPI ID</small><b id="upiId"></b></div><button class="copy" id="copyBtn" type="button">Copy</button></div>
+    <ol>
+      <li>Pay <b id="amt2"></b> using the button, QR code or UPI ID.</li>
+      <li>Send the payment screenshot on WhatsApp.</li>
+      <li>She'll confirm, and your cake is on its way.</li>
+    </ol>
+    <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">I've paid: send screenshot on WhatsApp</a>
+  </section>
+
+  <section class="card state" id="paidBox" hidden>
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#1f9d55"/><path d="M22 37l10 10 18-20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>Payment received</h2>
+    <p>Thank you! Order <b class="oidx"></b> is paid. See you soon.</p>
+  </section>
+
+  <section class="card state" id="msgBox" hidden>
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#2a221d"/><path d="M36 20v20" stroke="#d2b07a" stroke-width="6" stroke-linecap="round"/><circle cx="36" cy="51" r="4" fill="#d2b07a"/></svg>
+    <h2 id="msgTitle">Something's not right</h2>
+    <p id="msgText"></p>
+    <a class="btn wa" id="waHelp" href="#" target="_blank" rel="noopener">Message on WhatsApp</a>
+  </section>
+
+  <p class="small">Payments go directly to the bakery's UPI account. Only pay amounts that match your confirmed order.</p>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const C = window.BAKERY || {};
+const $ = id => document.getElementById(id);
+const rs = n => "₹" + Number(n).toLocaleString("en-IN");
+const wa = text => "https://wa.me/" + String(C.whatsapp || "").replace(/\D/g, "") + "?text=" + encodeURIComponent(text);
+const q = new URLSearchParams(location.search);
+const code = (q.get("o") || "").trim().toUpperCase();
+const urlAmt = parseInt(q.get("a"), 10);
+
+$("brand").textContent = C.name || "Bakery";
+document.title = "Pay " + (C.name || "") + (code ? " · " + code : "");
+$("waHelp").href = wa(`Hi ${C.name || ""}! I need help with payment for order ${code ? "#" + code : ""}.`);
+
+function show(id) { ["loading", "payBox", "paidBox", "msgBox"].forEach(x => $(x).hidden = x !== id); }
+function message(title, text) { $("msgTitle").textContent = title; $("msgText").textContent = text; show("msgBox"); }
+
+function renderPay(amount, o) {
+  const fee = o && o.delivery === "charge" ? +o.delivery_fee || 0 : 0, ext = o ? +o.addons_total || 0 : 0;
+  if (o && (fee > 0 || ext > 0)) {
+    $("bill").innerHTML = `<dt>Cakes</dt><dd>${rs(o.cake_total)}</dd>` +
+      (ext ? `<dt>Extras</dt><dd>${rs(ext)}</dd>` : "") +
+      (fee ? `<dt>Delivery (rider's actual charge)</dt><dd>${rs(fee)}</dd>` : "") +
+      `<dt class="t">Total</dt><dd class="t">${rs(amount)}</dd>`;
+    $("bill").hidden = false;
+  }
+  $("rider").hidden = !(o && o.delivery === "rider");
+  const DEMO = !C.upiId && !(C.supabaseUrl && C.supabaseKey);
+  if (DEMO) {   // portfolio demo: show the real screen, but nothing in it can pay anyone
+    $("demoBar").hidden = false;
+    $("oid").textContent = "#" + code;
+    $("amt").textContent = $("amt2").textContent = rs(amount);
+    $("upiId").textContent = "bakery's UPI ID (demo)";
+    $("copyBtn").hidden = true;
+    $("appBtn").href = "#";
+    $("appBtn").addEventListener("click", e => { e.preventDefault(); $("appBtn").textContent = "Demo only: this would open the customer's UPI app"; });
+    $("waBtn").href = wa(`Hi ${C.name || ""}! I've paid ${rs(amount)} for order #${code}. Here's the screenshot:`);
+    try {
+      const qr = qrcode(0, "M"); qr.addData("DEMO ONLY - this is not a payment QR code. Home Bakery Kit sample page."); qr.make();
+      $("qr").innerHTML = qr.createSvgTag({cellSize:4, margin:2, scalable:true});
+      $("qr").setAttribute("aria-label", "Sample QR code (demo, not a payment)");
+    } catch (e) { $("qr").hidden = true; }
+    show("payBox"); return;
+  }
+  if (!C.upiId) { message("Payment details coming soon", "Please message the bakery on WhatsApp to get the payment details for your order."); return; }
+  const note = "Order " + code;
+  const link = "upi://pay?" + new URLSearchParams({pa:C.upiId, pn:C.upiName || C.name || "", am:amount.toFixed(2), cu:"INR", tn:note}).toString().replace(/\+/g, "%20").replace(/%40/g, "@");
+  $("oid").textContent = "#" + code;
+  $("amt").textContent = $("amt2").textContent = rs(amount);
+  $("upiId").textContent = C.upiId;
+  $("appBtn").href = link;
+  $("waBtn").href = wa(`Hi ${C.name || ""}! I've paid ${rs(amount)} for order #${code}. Here's the screenshot:`);
+  try {
+    const qr = qrcode(0, "M"); qr.addData(link); qr.make();
+    $("qr").innerHTML = qr.createSvgTag({cellSize:4, margin:2, scalable:true});
+  } catch (e) { $("qr").hidden = true; }
+  if (!matchMedia("(pointer:coarse)").matches) { $("appBtn").hidden = true; document.querySelector(".or").textContent = "Scan with any UPI app on your phone"; }
+  show("payBox");
+}
+
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(C.upiId); $("copyBtn").textContent = "Copied"; }
+  catch (e) { $("copyBtn").textContent = "Select it"; const r = document.createRange(); r.selectNodeContents($("upiId")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  setTimeout(() => $("copyBtn").textContent = "Copy", 1800);
+});
+
+(async () => {
+  if (!/^CK[0-9]{4}-[A-Z0-9]{3,4}$/.test(code)) { message("Payment link incomplete", "This link is missing the order number. Please use the link the bakery sent you, or ask for it on WhatsApp."); return; }
+  if (C.supabaseUrl && C.supabaseKey) {
+    try {
+      const res = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/payment_info", {
+        method:"POST", headers:{apikey:C.supabaseKey, "Content-Type":"application/json"}, body:JSON.stringify({p_code:code})
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const [o] = await res.json();
+      if (!o) { message("Order not found", `We couldn't find order #${code}. Please check the link or ask the bakery on WhatsApp.`); return; }
+      document.querySelectorAll(".oidx").forEach(e => e.textContent = "#" + o.code);
+      if (o.status === "paid" || o.status === "done") { show("paidBox"); return; }
+      if (o.status === "cancelled") { message("Order cancelled", `Order #${o.code} was cancelled, so no payment is needed. Message the bakery if this is a mistake.`); return; }
+      if (o.status === "new") { message("Waiting for confirmation", `Order #${o.code} hasn't been confirmed yet. You'll get the payment link on WhatsApp once she confirms.`); return; }
+      renderPay(o.total, o);
+      return;
+    } catch (e) { console.warn("Couldn't check the order online, using the amount in the link.", e); }
+  }
+  if (urlAmt > 0) renderPay(urlAmt);
+  else message("Amount missing", "This payment link doesn't include an amount. Please ask the bakery on WhatsApp for a new link.");
+})();
+}
+</script>
+</body>
+</html>
